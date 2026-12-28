@@ -7,7 +7,7 @@ permissions:
 jobs:
   test:
     runs-on: macos-26-intel
-    timeout-minutes: 90
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -29,7 +29,7 @@ jobs:
         run: |
           xcodebuild -version
           d="$RUNNER_TEMP/run"; mkdir -p "$d/home"
-          only=""
+          only="-only-testing:codexbarTests/RouteSelectionMenuTests/testHoverMenuDismissesWhenAccessibilityFramesStayEmpty -test-iterations 20"
           if [ "${{ matrix.variant }}" = broken ]; then only="-only-testing:codexbarTests/CodexSyncServiceTests -only-testing:codexbarTests/ProviderPresetModelListServiceTests"; fi
           set +e
           CODEXBAR_HOME="$d/home" TEST_RUNNER_CODEXBAR_HOME="$d/home" xcodebuild test -project codexbar.xcodeproj -scheme codexbar \
@@ -39,6 +39,7 @@ jobs:
             'EXCLUDED_SOURCE_FILE_NAMES=AutoRoutingCoordinatorTests.swift UsageDashboardLayoutTests.swift' $only > "$d/log" 2>&1
           code=$?
           echo "xcodebuild exit $code"
+          echo "ITERATIONS passed $(grep -cE "^Test Case .*testHoverMenuDismissesWhenAccessibilityFramesStayEmpty.* passed" "$d/log") failed $(grep -cE "^Test Case .*testHoverMenuDismissesWhenAccessibilityFramesStayEmpty.* failed" "$d/log")"
           echo "FAILED TESTS"; grep -E "^Test Case .* failed \(" "$d/log" | sed -E "s/ \([0-9.]+ seconds\)\.//" | sort -u
           echo "END FAILED TESTS"
           grep -E "error:|Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED|BUILD FAILED)|BUILD FAILED" "$d/log" | sort -u | cut -c1-300 | head -120
