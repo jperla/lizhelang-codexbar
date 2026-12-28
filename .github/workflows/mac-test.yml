@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -33,7 +33,7 @@ jobs:
           if [ "${{ matrix.variant }}" = broken ]; then only="-only-testing:codexbarTests/CodexSyncServiceTests -only-testing:codexbarTests/ProviderPresetModelListServiceTests"; fi
           set +e
           CODEXBAR_HOME="$d/home" TEST_RUNNER_CODEXBAR_HOME="$d/home" xcodebuild test -project codexbar.xcodeproj -scheme codexbar \
-            -configuration Debug -destination 'platform=macOS,arch=arm64' -parallel-testing-enabled NO \
+            -configuration Debug -destination 'platform=macOS,arch=x86_64' -parallel-testing-enabled NO \
             -derivedDataPath "$d/DerivedData" -resultBundlePath "$d/tests.xcresult" \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO COMPILER_INDEX_STORE_ENABLE=NO \
             EXCLUDED_SOURCE_FILE_NAMES=AutoRoutingCoordinatorTests.swift $only > "$d/log" 2>&1
